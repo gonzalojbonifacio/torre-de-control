@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torre de Control | Gonzalo Bonifacio</title>
+<meta name="description" content="Tablero y simulador de abastecimiento con 10.324 entregas reales a 43 países. También se puede cargar la información de cualquier empresa.">
+<meta name="author" content="Gonzalo Bonifacio">
+<meta property="og:title" content="Torre de Control: abastecimiento con datos reales">
+<meta property="og:description" content="10.324 entregas reales a 43 países. Dónde se pierde plata en fletes, proveedores y stock, y un simulador para decidir qué cambiar.">
+<meta property="og:image" content="https://gonzalojbonifacio.github.io/torre-de-control/portada.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c1524'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23519ced' stroke-width='2'/%3E%3Cpath d='M16 16 24 9' stroke='%23f47230' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app/estilo.css">
+</head>
+<body>
+<div class="cabeza"><div class="ancho">
+  <div class="marca"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#2f5b93" stroke-width="1.5"/><circle cx="16" cy="16" r="8" fill="none" stroke="#519ced" stroke-width="1.5"/><path d="M16 16 26 7" stroke="#f47230" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.4" fill="#f47230"/></svg>Torre de Control</div>
+  <div class="caso" id="caso"></div>
+  <button class="boton oscuro" id="ir-empresa">Probar con otra empresa</button>
+</div></div>
+
+<div class="mapa">
+  <div id="g-mapa" role="img" aria-label="Mapa con las rutas de cada fábrica a cada país de destino"></div>
+  <div class="titular"><h1 id="t-titulo"></h1><p id="t-bajada"></p><button class="boton" id="ir-simulador">Probar el simulador</button></div>
+  <div class="leyenda-mapa"><span><i style="background:#f58a51"></i>Fábrica</span><span><i style="background:#5aa6f5"></i>Destino, según el gasto</span></div>
+</div>
+<div class="ancho"><div class="cifras" id="cifras"></div></div>
+
+<div class="barra"><div class="ancho"><div class="solapas" role="tablist" id="solapas">
+  <button role="tab" data-v="panorama">Panorama</button><button role="tab" data-v="entregas">Entregas</button><button role="tab" data-v="fletes">Fletes</button>
+  <button role="tab" data-v="proveedores">Proveedores</button><button role="tab" data-v="stock">Stock</button><button role="tab" data-v="simulador">Simulador</button>
+  <button role="tab" data-v="empresa">Tu empresa</button><button role="tab" data-v="metodo">Cómo se hizo</button>
+</div></div></div>
+
+<main class="ancho">
+<div class="filtros" id="filtros">
+  <label>Año<select id="f-anio"></select></label><label>Destino<select id="f-dst"></select></label>
+  <label>Proveedor<select id="f-prov"></select></label><label>Transporte<select id="f-modo"></select></label>
+  <button id="f-limpiar" hidden>Quitar filtros</button>
+</div>
+
+<section class="vista" id="v-panorama">
+  <div class="fila" id="hallazgos"></div>
+  <div class="fila">
+    <div class="panel c7"><h3>Gasto por año</h3><p>Valor de lo entregado, en millones</p><div class="graf" id="g-gasto"></div><details class="datos"><summary>Ver los datos</summary><div class="tabla" id="d-gasto"></div></details></div>
+    <div class="panel c5"><h3>Destinos con más gasto</h3><p>Tocá una barra para filtrar todo por ese destino</p><div class="graf" id="g-destinos"></div></div>
+  </div>
+</section>
+
+<section class="vista" id="v-entregas" hidden>
+  <header><h2 id="h-entregas"></h2><p id="p-entregas"></p></header>
+  <div class="decision"><b>Qué haría</b><span id="q-entregas"></span></div>
+  <div class="fila">
+    <div class="panel c6"><h3>Días entre lo prometido y lo entregado</h3><p>Porcentaje de las entregas de cada tipo</p><div class="graf alto" id="g-desvio"></div><details class="datos"><summary>Ver los datos</summary><div class="tabla" id="d-desvio"></div></details></div>
+    <div class="panel c6"><h3>Días entre el pedido y la entrega</h3><p>Compras directas al proveedor con fecha de pedido</p><div class="graf alto" id="g-plazo"></div><details class="datos"><summary>Ver los datos</summary><div class="tabla" id="d-plazo"></div></details></div>
+  </div>
+  <div class="fila">
+    <div class="panel c12"><h3>Entregas que figuran justo en el día prometido</h3><p>Porcentaje por año</p><div class="graf" id="g-exacto"></div></div>
+  </div>
+</section>
+
+<section class="vista" id="v-fletes" hidden>
+  <header><h2 id="h-fletes"></h2><p id="p-fletes"></p></header>
+  <div class="decision"><b>Qué haría</b><span id="q-fletes"></span></div>
+  <div class="fila">
+    <div class="panel c6"><h3>Cuánto cuesta el kilo según el peso del envío</h3><p>Mediana de cada tramo de peso. Las dos escalas son logarítmicas</p><div class="graf alto" id="g-tarifa"></div><details class="datos"><summary>Ver los datos</summary><div class="tabla" id="d-tarifa"></div></details></div>
+    <div class="panel c6"><h3>Qué pasa si se espera para juntar envíos</h3><p>Ahorro neto en flete, ya descontado el costo de tener la mercadería parada</p><div class="graf alto" id="g-espera"></div></div>
+  </div>
+  <div class="fila">
+    <div class="panel c12"><h3>Gasto en flete por transporte</h3><p>En millones, por año</p><div class="graf" id="g-modos"></div><details class="datos"><summary>Ver los datos</summary><div class="tabla" id="d-modos"></div></details></div>
+  </div>
+</section>
+
+<section class="vista" id="v-proveedores" hidden>
+  <header><h2 id="h-proveedores"></h2><p>Mové cuánto te importa cada cosa y el orden cambia. Entran los proveedores con al menos 20 entregas con fecha.</p></header>
+  <div class="fila">
+    <div class="panel c4 fijo"><h3>Qué pesa en la nota</h3><div id="k-pesos"></div></div>
+    <div class="panel c8"><h3>Nota de cada proveedor</h3><div class="tabla" id="t-proveedores"></div></div>
+  </div>
+  <div class="fila"><div class="panel c12"><h3 id="h-precios"></h3><p>Mismo producto, mismo trimestre y otro proveedor. Los diez casos donde más plata se fue</p><div class="tabla" id="t-precios"></div></div></div>
+</section>
+
+<section class="vista" id="v-stock" hidden>
+  <header><h2 id="h-stock"></h2><p id="p-stock"></p></header>
+  <div class="fila">
+    <div class="panel c4"><h3>Perillas</h3><div id="k-stock"></div></div>
+    <div class="panel c8"><h3>Stock de seguridad de los 10 productos con más gasto</h3><p>Plata parada, en millones, según de dónde viene la necesidad de cubrirse</p><div class="graf alto" id="g-stock"></div></div>
+  </div>
+  <div class="fila"><div class="panel c12"><h3>Cuánto tener y cuándo pedir</h3><p>Como si todo saliera de un depósito central. Cambia con las perillas de arriba</p><div class="tabla" id="t-stock"></div></div></div>
+</section>
+
+<section class="vista" id="v-simulador" hidden>
+  <header><h2>¿Qué cambiarías vos?</h2><p>Mové las perillas y mirá cuánto se ahorra y cuánta plata queda parada en stock.</p></header>
+  <div class="casos" id="casos"></div>
+  <div class="fila">
+    <div class="panel c4" id="k-sim"></div>
+    <div class="c8">
+      <div class="resultado" aria-live="polite" id="r-total"></div>
+      <div class="fila" style="margin-top:18px">
+        <div class="panel c6"><h3>De dónde sale el ahorro</h3><p>En millones, neto</p><div class="graf" id="g-ahorro"></div></div>
+        <div class="panel c6"><h3>Plata parada en stock</h3><p>En millones, antes y después</p><div class="graf" id="g-capital"></div></div>
+      </div>
+      <div class="panel"><h3>Cuántos días conviene esperar</h3><p id="p-curva"></p><div class="graf" id="g-curva"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="vista" id="v-empresa" hidden>
+  <header><h2>Cargá los datos de cualquier empresa</h2><p>Completás la planilla y todo el tablero se rehace con esa empresa: mapa, proveedores, fletes, stock y simulador.</p></header>
+  <div class="fila">
+    <div class="c7">
+      <div class="soltar" id="soltar"><h3>Soltá acá el Excel o CSV</h3><p>Se lee en tu computadora. No se sube a ningún lado.</p>
+        <input type="file" id="archivo" accept=".xlsx,.csv"><label class="boton" for="archivo">Elegir archivo</label></div>
+      <div id="informe" aria-live="polite"></div>
+    </div>
+    <div class="panel c5"><h3>Antes de cargar</h3>
+      <p>Bajate la planilla. Trae las entregas reales de 2013 de ejemplo, así podés probarla sin cambiar nada.</p>
+      <p style="margin-top:12px"><a class="boton claro" href="excel/plantilla_empresa.xlsx" download>Bajar la planilla</a></p>
+      <label class="campo">Nombre de la empresa<input id="e-nombre" maxlength="40" placeholder="Por ejemplo, Distribuidora Sur"></label>
+      <label class="campo">Moneda<select id="e-moneda"><option>USD</option><option value="$">Pesos ($)</option><option value="€">Euros (€)</option></select></label>
+      <p style="margin-top:14px"><button class="boton claro" id="volver" hidden>Volver al caso real</button></p></div>
+  </div>
+</section>
+
+<section class="vista" id="v-metodo" hidden>
+  <header><h2>Datos reales, cuentas a la vista</h2><p>De dónde salen los números, qué hubo que arreglar y qué no se puede saber.</p></header>
+  <div class="fila">
+    <div class="panel c6"><h3>De dónde salen los datos</h3>
+      <p>Son las compras y entregas de SCMS, un programa de Estados Unidos que abasteció de medicamentos y tests de VIH a decenas de países entre 2006 y 2015. Las publicó USAID. Su portal ya no está en línea, así que se usó una <a href="https://github.com/piyushlambat14/SCMS-Delivery-History-EDA">copia pública</a> del archivo original.</p>
+      <h3 style="margin-top:20px">Qué hubo que limpiar</h3><div class="tabla" id="t-calidad"></div></div>
+    <div class="panel c6"><h3>Cómo se calcula</h3><ul class="lista">
+      <li><b>Envío:</b> todo lo que un proveedor manda a un destino, por el mismo transporte, el mismo día. Los remitos del mismo día se juntan porque muchos tienen idéntico costo por kilo: ya viajaban juntos.</li>
+      <li><b>Costo por kilo:</b> mediana de cada tramo de peso, para que un envío raro no mueva el resultado.</li>
+      <li><b>Juntar envíos:</b> se suman los pesos y se paga la tarifa del nuevo peso. Se resta lo que cuesta tener la mercadería esperando.</li>
+      <li><b>Mejor precio:</b> mismo producto y trimestre. Solo cuentan proveedores con 10&nbsp;% o más de lo comprado.</li>
+      <li><b>Stock de seguridad:</b> z × √(plazo × σ² de la demanda + demanda² × σ² del plazo).</li>
+      <li><b>Lote:</b> cantidad económica de pedido (EOQ). En los productos de mucho volumen da chico: ahí manda el mínimo del proveedor o llenar el contenedor.</li></ul>
+      <h3 style="margin-top:20px">Qué hay que saber antes de usarlo</h3><ul class="lista">
+      <li>Los datos no traen el stock real. El del tablero es el que haría falta según la demanda y los plazos.</li>
+      <li>El plazo va del pedido a la entrega, así que incluye esperas que el cliente pudo haber pedido.</li>
+      <li>El costo de la plata parada, el de hacer un pedido y los días extra del barco son supuestos. Se cambian con las perillas.</li>
+      <li>Un precio más alto a veces paga rapidez. Antes de cambiar de proveedor hay que mirar los dos.</li>
+        <li>El ahorro es una estimación sobre lo que ya pasó, no una promesa.</li></ul></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="ancho">Hecho por <a href="https://www.linkedin.com/in/gonzalobonifacio">Gonzalo Bonifacio</a>, estudiante de Ingeniería Industrial en UADE. <a href="https://github.com/gonzalojbonifacio/torre-de-control">Código y Power BI en GitHub</a>.</div></footer>
+
+<script src="app/echarts.min.js"></script>
+<script src="app/calculo.js"></script>
+<script src="app/lector.js"></script>
+<script src="app/lugares.js"></script>
+<script src="app/mundo.js"></script>
+<script src="app/datos.js"></script>
+<script src="app/app.js"></script>
+</body>
+</html>

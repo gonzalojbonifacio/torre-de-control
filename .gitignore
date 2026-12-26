@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+~$*.xlsx
+# Los arma codigo/informe.py
+powerbi/TorreDeControl.pbip
+powerbi/TorreDeControl.Report/
+powerbi/TorreDeControl.SemanticModel/
