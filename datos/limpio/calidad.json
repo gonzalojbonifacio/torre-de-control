@@ -1,0 +1,22 @@
+{
+ "filas": 10324,
+ "columnas": 33,
+ "ids_repetidos": 0,
+ "flete_en_otra_fila": 2445,
+ "peso_en_otra_fila": 2445,
+ "flete_incluido_en_precio": 1442,
+ "flete_facturado_aparte": 344,
+ "peso_sin_cargar": 1633,
+ "sin_fecha_de_pedido": 5737,
+ "fechas_invertidas": 5,
+ "sin_fecha_directas": 328,
+ "sin_modo": 360,
+ "valor_cero": 17,
+ "proveedores_original": 73,
+ "proveedores_unificados": 62,
+ "productos_original": 184,
+ "productos": 182,
+ "valor_total": 1627584457.29,
+ "flete_total": 68817849.41,
+ "peso_total": 21820540
+}
